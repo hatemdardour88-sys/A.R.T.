@@ -239,7 +239,7 @@ struct HomeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Image(systemName: "cassette.fill")
+                    Image(systemName: "cassette")
                         .font(.system(size: 25, weight: .semibold))
                         .foregroundStyle(palette.caramelAccent)
                         .accessibilityLabel("A.R.T. cassette logo")
