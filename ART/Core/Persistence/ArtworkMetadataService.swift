@@ -202,13 +202,13 @@ enum MP3ArtworkEmbedder {
     }
 
     private static func readSyncSafeUInt32(_ bytes: Data.SubSequence) -> UInt32 {
-        let b = [UInt32](bytes)
+        let b = bytes.map { UInt32($0) }
         guard b.count == 4 else { return 0 }
         return (b[0] << 21) | (b[1] << 14) | (b[2] << 7) | b[3]
     }
 
     private static func readBigEndianUInt32(_ bytes: Data.SubSequence) -> UInt32 {
-        let b = [UInt32](bytes)
+        let b = bytes.map { UInt32($0) }
         guard b.count == 4 else { return 0 }
         return (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]
     }
