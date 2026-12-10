@@ -11,7 +11,7 @@ enum PlayerVisualMode: String, CaseIterable, Identifiable {
 }
 
 struct FullPlayerView: View {
-    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var appState: AppState
     @Environment(\.artPalette) private var palette
     @Environment(\.modelContext) private var modelContext
 
@@ -41,36 +41,63 @@ struct FullPlayerView: View {
                 if let item = audioEngine.currentItem {
                     ScrollView {
                         VStack(spacing: 18) {
-                            // Mode Switcher
-                            Picker("Deck Mode", selection: $visualMode) {
+                            // Custom animated deck selector
+                            HStack(spacing: 6) {
                                 ForEach(PlayerVisualMode.allCases) { mode in
-                                    Text(mode.rawValue).tag(mode)
+                                    Button {
+                                        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                                            visualMode = mode
+                                        }
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            Image(systemName: mode == .artwork ? "photo" : (mode == .cassette ? "cassette" : "waveform"))
+                                                .font(.system(size: 12, weight: .semibold))
+                                            Text(mode.rawValue)
+                                                .font(ARTFonts.mono(10, weight: .bold))
+                                        }
+                                        .foregroundStyle(visualMode == mode ? palette.primaryText : palette.secondaryText)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 11)
+                                        .background {
+                                            if visualMode == mode {
+                                                Capsule().fill(palette.caramelAccent.opacity(0.18))
+                                            }
+                                        }
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
-                            .pickerStyle(.segmented)
+                            .padding(5)
+                            .background(palette.panelSurface, in: Capsule())
+                            .overlay(Capsule().stroke(palette.espressoBorder.opacity(0.45), lineWidth: 1))
 
                             // Primary Visual Deck
-                            switch visualMode {
-                            case .artwork:
-                                artworkDeck(for: item)
-                            case .cassette:
-                                RetroWindowPanel(title: "Cassette Deck", badge: item.sourceLabel) {
-                                    CassetteView(
-                                        title: item.title,
-                                        subtitle: item.artist,
-                                        template: CassetteTemplate(rawValue: defaultCassetteRaw) ?? .creamClassic,
+                            Group {
+                                switch visualMode {
+                                case .artwork:
+                                    artworkDeck(for: item)
+                                case .cassette:
+                                    RetroWindowPanel(title: "Cassette Deck", badge: item.sourceLabel) {
+                                        CassetteView(
+                                            title: item.title,
+                                            subtitle: item.artist,
+                                            template: CassetteTemplate(rawValue: defaultCassetteRaw) ?? .creamClassic,
+                                            isPlaying: audioEngine.isPlaying,
+                                            progress: audioEngine.duration > 0 ? audioEngine.currentTime / audioEngine.duration : 0.25
+                                        )
+                                    }
+                                case .visualizer:
+                                    VisualizerView(
+                                        analyzer: audioEngine.visualizer,
+                                        style: VisualizerStyle(rawValue: visualizerStyleRaw) ?? .retroBars,
                                         isPlaying: audioEngine.isPlaying,
-                                        progress: audioEngine.duration > 0 ? audioEngine.currentTime / audioEngine.duration : 0.25
+                                        isLiveStream: item.isLiveStream
                                     )
                                 }
-                            case .visualizer:
-                                VisualizerView(
-                                    analyzer: audioEngine.visualizer,
-                                    style: VisualizerStyle(rawValue: visualizerStyleRaw) ?? .retroBars,
-                                    isPlaying: audioEngine.isPlaying,
-                                    isLiveStream: item.isLiveStream
-                                )
                             }
+                            .id(visualMode)
+                            .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                            .animation(.spring(response: 0.38, dampingFraction: 0.82), value: visualMode)
 
                             // Track Title, Artist, Favorite
                             RetroWindowPanel(title: "Now Playing", badge: item.genre.uppercased()) {
@@ -173,6 +200,7 @@ struct FullPlayerView: View {
                                         .background(palette.caramelAccent)
                                         .overlay(Rectangle().stroke(palette.espressoBorder, lineWidth: 2))
                                         .background(Rectangle().fill(palette.espressoBorder).offset(x: 3, y: 3))
+                                        .symbolEffect(.bounce, value: audioEngine.isPlaying)
                                 }
 
                                 Button {
@@ -258,11 +286,15 @@ struct FullPlayerView: View {
                     .padding()
                 }
             }
-            .navigationTitle("A.R.T. Deck")
+            .navigationTitle("Now Playing")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button("Done") {
+                        withAnimation(.spring(response: 0.48, dampingFraction: 0.86)) {
+                            appState.isPlayerPresented = false
+                        }
+                    }
                         .font(ARTFonts.mono(12, weight: .bold))
                 }
             }

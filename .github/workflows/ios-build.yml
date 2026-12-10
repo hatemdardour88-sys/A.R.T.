@@ -21,6 +21,9 @@ jobs:
           sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
           xcodebuild -version
 
+      - name: Generate theme app icons
+        run: swift scripts/generate-app-icons.swift
+
       - name: Create logs directory
         run: mkdir -p build/logs
 

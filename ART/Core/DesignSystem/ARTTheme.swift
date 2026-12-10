@@ -24,6 +24,60 @@ enum AppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+enum ARTColorTheme: String, CaseIterable, Identifiable, Codable, Sendable {
+    case defaultTheme = "default"
+    case red
+    case blue
+    case green
+    case orange
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .defaultTheme: return "Default"
+        case .red: return "Red"
+        case .blue: return "Blue"
+        case .green: return "Green"
+        case .orange: return "Orange"
+        }
+    }
+
+    var lightAccent: Color {
+        switch self {
+        case .defaultTheme: return Color(hex: "#C48A47")
+        case .red: return Color(hex: "#C94D4D")
+        case .blue: return Color(hex: "#477DB8")
+        case .green: return Color(hex: "#56845D")
+        case .orange: return Color(hex: "#D47A35")
+        }
+    }
+
+    var darkAccent: Color {
+        switch self {
+        case .defaultTheme: return Color(hex: "#C68F52")
+        case .red: return Color(hex: "#F07170")
+        case .blue: return Color(hex: "#75B5F2")
+        case .green: return Color(hex: "#85BD8A")
+        case .orange: return Color(hex: "#F3A154")
+        }
+    }
+
+    func accent(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkAccent : lightAccent
+    }
+
+    var iconBaseName: String {
+        switch self {
+        case .defaultTheme: return "AppIcon"
+        case .red: return "AppIconRed"
+        case .blue: return "AppIconBlue"
+        case .green: return "AppIconGreen"
+        case .orange: return "AppIconOrange"
+        }
+    }
+}
+
 struct ARTPalette: Sendable {
     let background: Color
     let elevatedSurface: Color
@@ -40,7 +94,6 @@ struct ARTPalette: Sendable {
     let errorTerracotta: Color
     let isDark: Bool
 
-    /// Light: Creamy off-white, ivory, caramel, coffee brown, and black. Zero purple/neon/bright blue.
     static let light = ARTPalette(
         background: Color(hex: "#F6EFE2"),
         elevatedSurface: Color(hex: "#FFFDF7"),
@@ -58,7 +111,6 @@ struct ARTPalette: Sendable {
         isDark: false
     )
 
-    /// Dark: Deep black, espresso, warm white, and muted caramel.
     static let dark = ARTPalette(
         background: Color(hex: "#100D0B"),
         elevatedSurface: Color(hex: "#1C1612"),
@@ -78,6 +130,28 @@ struct ARTPalette: Sendable {
 
     static func forColorScheme(_ scheme: ColorScheme) -> ARTPalette {
         scheme == .dark ? .dark : .light
+    }
+
+    static func forTheme(_ theme: ARTColorTheme, colorScheme: ColorScheme) -> ARTPalette {
+        let base = forColorScheme(colorScheme)
+        guard theme != .defaultTheme else { return base }
+        let accent = theme.accent(for: colorScheme)
+        return ARTPalette(
+            background: base.background,
+            elevatedSurface: base.elevatedSurface,
+            panelSurface: base.panelSurface,
+            windowTitleBar: base.windowTitleBar,
+            primaryText: base.primaryText,
+            secondaryText: base.secondaryText,
+            caramelAccent: accent,
+            espressoBorder: accent.opacity(colorScheme == .dark ? 0.58 : 0.48),
+            subtleDivider: base.subtleDivider,
+            badgeFill: accent.opacity(colorScheme == .dark ? 0.18 : 0.13),
+            successWarm: base.successWarm,
+            warningAmber: base.warningAmber,
+            errorTerracotta: base.errorTerracotta,
+            isDark: base.isDark
+        )
     }
 }
 

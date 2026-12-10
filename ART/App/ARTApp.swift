@@ -10,7 +10,7 @@ struct ARTApp: App {
     @StateObject private var downloadManager = DownloadManager()
 
     @AppStorage("art.appearance.mode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
-    @AppStorage("art.appicon.choice") private var appIconChoiceRaw: String = AppIconChoice.auto.rawValue
+    @AppStorage("art.theme.color") private var colorThemeRaw: String = ARTColorTheme.defaultTheme.rawValue
     @AppStorage("art.visualizer.enabled") private var visualizerEnabled: Bool = true
 
     let modelContainer: ModelContainer
@@ -40,11 +40,15 @@ struct ARTApp: App {
         appearanceMode.colorScheme ?? systemColorScheme
     }
 
+    private var colorTheme: ARTColorTheme {
+        ARTColorTheme(rawValue: colorThemeRaw) ?? .defaultTheme
+    }
+
     var body: some Scene {
         WindowGroup {
             MainTabView(audioEngine: audioEngine, downloadManager: downloadManager)
                 .environmentObject(appState)
-                .environment(\.artPalette, ARTPalette.forColorScheme(effectiveColorScheme))
+                .environment(\.artPalette, ARTPalette.forTheme(colorTheme, colorScheme: effectiveColorScheme))
                 .preferredColorScheme(appearanceMode.colorScheme)
                 .task {
                     let context = modelContainer.mainContext
@@ -59,12 +63,15 @@ struct ARTApp: App {
                 .onChange(of: effectiveColorScheme) { _, _ in
                     syncAppIcon()
                 }
+                .onChange(of: colorThemeRaw) { _, _ in
+                    syncAppIcon()
+                }
         }
         .modelContainer(modelContainer)
     }
 
     private func syncAppIcon() {
-        let choice = AppIconChoice(rawValue: appIconChoiceRaw) ?? .auto
-        AppIconManager.shared.applyIcon(choice: choice, effectiveColorScheme: effectiveColorScheme)
+        let theme = ARTColorTheme(rawValue: colorThemeRaw) ?? .defaultTheme
+        AppIconManager.shared.applyIcon(theme: theme, colorScheme: effectiveColorScheme)
     }
 }

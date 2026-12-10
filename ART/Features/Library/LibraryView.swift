@@ -29,6 +29,10 @@ struct LibraryView: View {
     @State private var showRadioSheet = false
     @State private var playlistTargetTrack: TrackEntity?
     @State private var importError: String?
+    @State private var isScanningArtwork = false
+    @State private var artworkScanProgress = 0
+    @State private var artworkScanTotal = 0
+    @State private var artworkScanMessage: String?
 
     private var displayedTracks: [TrackEntity] {
         switch selectedSegment {
@@ -90,6 +94,25 @@ struct LibraryView: View {
                             Text(importError)
                                 .font(ARTFonts.mono(11))
                                 .foregroundStyle(palette.errorTerracotta)
+                        }
+                        .padding(.horizontal)
+                    }
+
+                    if isScanningArtwork || artworkScanMessage != nil {
+                        RetroWindowPanel(title: "Artwork Scanner", badge: isScanningArtwork ? "\(artworkScanProgress)/\(artworkScanTotal)" : "COMPLETE") {
+                            VStack(alignment: .leading, spacing: 7) {
+                                if isScanningArtwork {
+                                    ProgressView(value: Double(artworkScanProgress), total: Double(max(artworkScanTotal, 1)))
+                                        .tint(palette.caramelAccent)
+                                    Text("Finding missing covers and updating track metadata…")
+                                        .font(ARTFonts.body(11))
+                                        .foregroundStyle(palette.secondaryText)
+                                } else if let artworkScanMessage {
+                                    Text(artworkScanMessage)
+                                        .font(ARTFonts.body(11))
+                                        .foregroundStyle(palette.primaryText)
+                                }
+                            }
                         }
                         .padding(.horizontal)
                     }
@@ -188,6 +211,14 @@ struct LibraryView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
+                        Task { await scanMissingArtwork() }
+                    } label: {
+                        Label("Find Artwork", systemImage: "sparkles")
+                    }
+                    .disabled(isScanningArtwork || tracks.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
                         showImporter = true
                     } label: {
                         Label("Import", systemImage: "folder.badge.plus")
@@ -215,6 +246,66 @@ struct LibraryView: View {
                 AddToPlaylistSheet(track: track)
             }
         }
+    }
+
+    @MainActor
+    private func scanMissingArtwork() async {
+        guard !isScanningArtwork else { return }
+
+        let candidates = tracks.filter { track in
+            guard let artworkURL = track.artworkURL else { return true }
+            return !FileManager.default.fileExists(atPath: artworkURL.path)
+        }
+
+        guard !candidates.isEmpty else {
+            artworkScanMessage = "Every track already has artwork."
+            return
+        }
+
+        isScanningArtwork = true
+        artworkScanMessage = nil
+        artworkScanProgress = 0
+        artworkScanTotal = candidates.count
+
+        var updatedCount = 0
+        var embeddedCount = 0
+        var notFoundCount = 0
+
+        for track in candidates {
+            // MusicBrainz requests are intentionally spaced to respect its public API rate limit.
+            try? await Task.sleep(nanoseconds: 1_100_000_000)
+
+            do {
+                let imageData = try await ArtworkMetadataService.fetchArtwork(
+                    title: track.title,
+                    artist: track.artist,
+                    album: track.album
+                )
+                let relativePath = try FileStorageManager.shared.saveArtworkData(
+                    imageData,
+                    fileNamePrefix: "cover"
+                )
+                track.artworkRelativePath = relativePath
+                updatedCount += 1
+
+                if track.fileFormat.lowercased() == "mp3", let fileURL = track.fileURL {
+                    do {
+                        try MP3ArtworkEmbedder.embedJPEG(imageData, in: fileURL)
+                        embeddedCount += 1
+                    } catch {
+                        // The in-app cover remains available even if the source file cannot be rewritten.
+                    }
+                }
+            } catch {
+                notFoundCount += 1
+            }
+
+            artworkScanProgress += 1
+        }
+
+        try? modelContext.save()
+        isScanningArtwork = false
+        artworkScanMessage = "Added artwork to \(updatedCount) tracks. Embedded it into \(embeddedCount) MP3 files. \(notFoundCount) had no confident match."
     }
 
     private var emptyLibraryView: some View {

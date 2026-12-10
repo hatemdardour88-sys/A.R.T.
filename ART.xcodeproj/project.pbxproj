@@ -18,6 +18,7 @@
 		34B9C588CA88E8FFF48E8935 /* ARTModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5696F0EDAA0DF8D986F26C48 /* ARTModels.swift */; };
 		4B764F3EF57B3C044C72ED24 /* PortableLibraryCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5872CA593B5218E3017BB00 /* PortableLibraryCodec.swift */; };
 		F4FCD1E9A7193212DF63C1EA /* AudioMetadataExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C687EB27B908EDE3A4BC7EC /* AudioMetadataExtractor.swift */; };
+		A11C0A7E7F2B4D9C8E5A1001 /* ArtworkMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11C0A7E7F2B4D9C8E5A1002 /* ArtworkMetadataService.swift */; };
 		64902387D2327ADC0A93A39B /* BundledSampleSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE52A1998034FD10B4ED9153 /* BundledSampleSeeder.swift */; };
 		4A561D53060DDBD052381019 /* FileStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E311837D847321E6C2923995 /* FileStorageManager.swift */; };
 		58A3FBD2415CBBE955769764 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31C74D628A7ECA487D6E65C9 /* KeychainHelper.swift */; };
@@ -77,6 +78,7 @@
 		5696F0EDAA0DF8D986F26C48 /* ARTModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ARTModels.swift"; path = "ART/Core/Models/ARTModels.swift"; sourceTree = SOURCE_ROOT; };
 		C5872CA593B5218E3017BB00 /* PortableLibraryCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "PortableLibraryCodec.swift"; path = "ART/Core/Models/PortableLibraryCodec.swift"; sourceTree = SOURCE_ROOT; };
 		4C687EB27B908EDE3A4BC7EC /* AudioMetadataExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "AudioMetadataExtractor.swift"; path = "ART/Core/Persistence/AudioMetadataExtractor.swift"; sourceTree = SOURCE_ROOT; };
+		A11C0A7E7F2B4D9C8E5A1002 /* ArtworkMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ArtworkMetadataService.swift"; path = "ART/Core/Persistence/ArtworkMetadataService.swift"; sourceTree = SOURCE_ROOT; };
 		BE52A1998034FD10B4ED9153 /* BundledSampleSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "BundledSampleSeeder.swift"; path = "ART/Core/Persistence/BundledSampleSeeder.swift"; sourceTree = SOURCE_ROOT; };
 		E311837D847321E6C2923995 /* FileStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "FileStorageManager.swift"; path = "ART/Core/Persistence/FileStorageManager.swift"; sourceTree = SOURCE_ROOT; };
 		31C74D628A7ECA487D6E65C9 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "KeychainHelper.swift"; path = "ART/Core/Persistence/KeychainHelper.swift"; sourceTree = SOURCE_ROOT; };
@@ -145,6 +147,7 @@
 				5696F0EDAA0DF8D986F26C48 /* ARTModels.swift */,
 				C5872CA593B5218E3017BB00 /* PortableLibraryCodec.swift */,
 				4C687EB27B908EDE3A4BC7EC /* AudioMetadataExtractor.swift */,
+				A11C0A7E7F2B4D9C8E5A1002 /* ArtworkMetadataService.swift */,
 				BE52A1998034FD10B4ED9153 /* BundledSampleSeeder.swift */,
 				E311837D847321E6C2923995 /* FileStorageManager.swift */,
 				31C74D628A7ECA487D6E65C9 /* KeychainHelper.swift */,
@@ -298,6 +301,7 @@
 				34B9C588CA88E8FFF48E8935 /* ARTModels.swift in Sources */,
 				4B764F3EF57B3C044C72ED24 /* PortableLibraryCodec.swift in Sources */,
 				F4FCD1E9A7193212DF63C1EA /* AudioMetadataExtractor.swift in Sources */,
+				A11C0A7E7F2B4D9C8E5A1001 /* ArtworkMetadataService.swift in Sources */,
 				64902387D2327ADC0A93A39B /* BundledSampleSeeder.swift in Sources */,
 				4A561D53060DDBD052381019 /* FileStorageManager.swift in Sources */,
 				58A3FBD2415CBBE955769764 /* KeychainHelper.swift in Sources */,

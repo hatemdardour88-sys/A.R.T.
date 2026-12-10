@@ -62,7 +62,7 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         // Top Retro Console Header & Quick Player Access
-                        RetroWindowPanel(title: "A.R.T. Analog Audio System", badge: "HI-FI 90") {
+                        RetroWindowPanel(title: "Analog Audio System", badge: "HI-FI 90") {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 4) {
@@ -74,13 +74,6 @@ struct HomeView: View {
                                             .foregroundStyle(palette.secondaryText)
                                     }
                                     Spacer()
-                                    Button {
-                                        showStatsSheet = true
-                                    } label: {
-                                        Image(systemName: "chart.bar.xaxis")
-                                            .font(.system(size: 16, weight: .bold))
-                                    }
-                                    .buttonStyle(RetroButtonStyle())
                                 }
 
                                 HStack(spacing: 10) {
@@ -235,8 +228,25 @@ struct HomeView: View {
                     .padding(.bottom, 76)
                 }
             }
-            .navigationTitle("A.R.T.")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Image(systemName: "cassette")
+                        .font(.system(size: 25, weight: .semibold))
+                        .foregroundStyle(palette.caramelAccent)
+                        .accessibilityLabel("A.R.T. cassette logo")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showStatsSheet = true
+                    } label: {
+                        Image(systemName: "chart.bar.xaxis")
+                            .font(.system(size: 15, weight: .bold))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
             .artAudioFileImporter(isPresented: $showImporter) { urls in
                 Task {
                     let repo = LibraryRepository(modelContext: modelContext)
