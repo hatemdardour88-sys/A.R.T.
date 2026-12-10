@@ -1,0 +1,17 @@
+// Base build configuration for A.R.T.
+// Copy Configuration/Secrets.xcconfig.example -> Configuration/Secrets.xcconfig for local API keys.
+#include? "Secrets.xcconfig"
+
+PRODUCT_NAME = ART
+PRODUCT_BUNDLE_IDENTIFIER = org.artplayer.ios
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SWIFT_VERSION = 5.0
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+TARGETED_DEVICE_FAMILY = 1,2
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES
+INFOPLIST_FILE = ART/App/Info.plist
+GENERATE_INFOPLIST_FILE = NO
+CODE_SIGNING_ALLOWED = NO

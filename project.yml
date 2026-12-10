@@ -1,0 +1,51 @@
+name: ART
+options:
+  bundleIdPrefix: org.artplayer
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+configFiles:
+  Debug: Configuration/Base.xcconfig
+  Release: Configuration/Base.xcconfig
+
+targets:
+  ART:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ART
+        excludes:
+          - App/Info.plist
+          - Resources/**
+      - path: ART/Resources/Assets.xcassets
+      - path: ART/Resources/Samples/ART_Sunset_Demo.wav
+    settings:
+      base:
+        INFOPLIST_FILE: ART/App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: org.artplayer.ios
+        PRODUCT_NAME: ART
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        CODE_SIGNING_ALLOWED: NO
+    scheme:
+      testTargets:
+        - ARTTests
+
+  ARTTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ARTTests
+    dependencies:
+      - target: ART
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: org.artplayer.ios.tests
+        SWIFT_VERSION: "5.0"
