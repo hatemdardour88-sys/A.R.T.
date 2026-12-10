@@ -129,7 +129,7 @@ func drawCassetteIcon(accentHex: String, dark: Bool, destination: URL) throws {
         .font: NSFont.systemFont(ofSize: 46, weight: .black),
         .foregroundColor: ink
     ]
-    let textSize = artText.size(withAttributes: textAttributes)
+    let textSize = (artText as NSString).size(withAttributes: textAttributes)
     artText.draw(at: NSPoint(x: (CGFloat(size) - textSize.width) / 2, y: 687), withAttributes: textAttributes)
 
     NSGraphicsContext.restoreGraphicsState()
