@@ -21,8 +21,23 @@ final class ThemeAndFormatterTests: XCTestCase {
         XCTAssertEqual(AppearanceMode.dark.colorScheme, .dark)
     }
 
-    func testAppIconChoices() {
-        XCTAssertNil(AppIconChoice.light.alternateIconName)
-        XCTAssertEqual(AppIconChoice.dark.alternateIconName, "AppIconDark")
+    func testColorThemeIconNames() {
+        XCTAssertEqual(ARTColorTheme.defaultTheme.iconBaseName, "AppIcon")
+        XCTAssertEqual(ARTColorTheme.red.iconBaseName, "AppIconRed")
+        XCTAssertEqual(ARTColorTheme.blue.iconBaseName, "AppIconBlue")
+        XCTAssertEqual(ARTColorTheme.green.iconBaseName, "AppIconGreen")
+        XCTAssertEqual(ARTColorTheme.orange.iconBaseName, "AppIconOrange")
+    }
+
+    func testColorThemesPreserveLightAndDarkSurfaces() {
+        let defaultLight = ARTPalette.forTheme(.defaultTheme, colorScheme: .light)
+        let redLight = ARTPalette.forTheme(.red, colorScheme: .light)
+        let defaultDark = ARTPalette.forTheme(.defaultTheme, colorScheme: .dark)
+        let blueDark = ARTPalette.forTheme(.blue, colorScheme: .dark)
+
+        XCTAssertEqual(defaultLight.background.hexString, redLight.background.hexString)
+        XCTAssertEqual(defaultDark.background.hexString, blueDark.background.hexString)
+        XCTAssertNotEqual(defaultLight.caramelAccent.hexString, redLight.caramelAccent.hexString)
+        XCTAssertNotEqual(defaultDark.caramelAccent.hexString, blueDark.caramelAccent.hexString)
     }
 }
