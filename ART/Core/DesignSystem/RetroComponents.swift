@@ -127,7 +127,8 @@ struct RetroButtonStyle: ButtonStyle {
                     .offset(x: configuration.isPressed ? 0 : 2, y: configuration.isPressed ? 0 : 2)
             )
             .offset(x: configuration.isPressed ? 1 : 0, y: configuration.isPressed ? 1 : 0)
-            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.965 : 1)
+            .animation(.spring(response: 0.22, dampingFraction: 0.58), value: configuration.isPressed)
     }
 }
 
