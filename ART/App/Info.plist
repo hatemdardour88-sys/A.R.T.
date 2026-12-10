@@ -42,6 +42,14 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
+			<key>AppIconRedLight</key><dict><key>CFBundleIconFiles</key><array><string>AppIconRedLight</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconRedDark</key><dict><key>CFBundleIconFiles</key><array><string>AppIconRedDark</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconBlueLight</key><dict><key>CFBundleIconFiles</key><array><string>AppIconBlueLight</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconBlueDark</key><dict><key>CFBundleIconFiles</key><array><string>AppIconBlueDark</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconGreenLight</key><dict><key>CFBundleIconFiles</key><array><string>AppIconGreenLight</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconGreenDark</key><dict><key>CFBundleIconFiles</key><array><string>AppIconGreenDark</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconOrangeLight</key><dict><key>CFBundleIconFiles</key><array><string>AppIconOrangeLight</string></array><key>UIPrerenderedIcon</key><false/></dict>
+			<key>AppIconOrangeDark</key><dict><key>CFBundleIconFiles</key><array><string>AppIconOrangeDark</string></array><key>UIPrerenderedIcon</key><false/></dict>
 		</dict>
 	</dict>
 	<key>UIBackgroundModes</key>
