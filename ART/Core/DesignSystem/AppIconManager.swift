@@ -1,29 +1,6 @@
 import SwiftUI
 import UIKit
 
-enum AppIconChoice: String, CaseIterable, Identifiable, Codable, Sendable {
-    case auto = "auto"
-    case light = "AppIcon"
-    case dark = "AppIconDark"
-
-    var id: String { rawValue }
-
-    var displayName: String {
-        switch self {
-        case .auto: return "Automatic (Match Theme)"
-        case .light: return "Light Cream Icon"
-        case .dark: return "Dark Espresso Icon"
-        }
-    }
-
-    var alternateIconName: String? {
-        switch self {
-        case .auto, .light: return nil
-        case .dark: return "AppIconDark"
-        }
-    }
-}
-
 @MainActor
 final class AppIconManager: ObservableObject {
     static let shared = AppIconManager()
@@ -35,15 +12,12 @@ final class AppIconManager: ObservableObject {
         currentAlternateIconName = UIApplication.shared.alternateIconName
     }
 
-    func applyIcon(choice: AppIconChoice, effectiveColorScheme: ColorScheme) {
+    func applyIcon(theme: ARTColorTheme, colorScheme: ColorScheme) {
         let targetIconName: String?
-        switch choice {
-        case .auto:
-            targetIconName = effectiveColorScheme == .dark ? "AppIconDark" : nil
-        case .light:
-            targetIconName = nil
-        case .dark:
-            targetIconName = "AppIconDark"
+        if theme == .defaultTheme {
+            targetIconName = colorScheme == .dark ? "AppIconDark" : nil
+        } else {
+            targetIconName = "\(theme.iconBaseName)\(colorScheme == .dark ? "Dark" : "Light")"
         }
 
         guard UIApplication.shared.supportsAlternateIcons else { return }
