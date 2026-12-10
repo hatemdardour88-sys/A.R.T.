@@ -1,0 +1,25 @@
+# Xcode & macOS
+.DS_Store
+*.xcuserdatad
+*.xcworkspace/xcuserdata/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.mobileprovision
+*.p12
+*.cer
+
+# Secrets & Local Overrides
+Configuration/Secrets.xcconfig
+*.env
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Archives
+*.zip
