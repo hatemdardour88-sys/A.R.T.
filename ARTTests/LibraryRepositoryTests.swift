@@ -34,8 +34,8 @@ final class LibraryRepositoryTests: XCTestCase {
     }
 
     func testPlaylistCreationAddReorderAndRemove() {
-        let t1 = TrackEntity(title: "Track One", fileRelativePath: "LibraryAudio/one.mp3", duration: 120)
-        let t2 = TrackEntity(title: "Track Two", fileRelativePath: "LibraryAudio/two.mp3", duration: 180)
+        let t1 = TrackEntity(title: "Track One", duration: 120, fileRelativePath: "LibraryAudio/one.mp3")
+        let t2 = TrackEntity(title: "Track Two", duration: 180, fileRelativePath: "LibraryAudio/two.mp3")
         context.insert(t1)
         context.insert(t2)
 
