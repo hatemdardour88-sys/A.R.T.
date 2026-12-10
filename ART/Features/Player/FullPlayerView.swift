@@ -50,7 +50,7 @@ struct FullPlayerView: View {
                                         }
                                     } label: {
                                         HStack(spacing: 6) {
-                                            Image(systemName: mode == .artwork ? "photo" : (mode == .cassette ? "cassette.fill" : "waveform"))
+                                            Image(systemName: mode == .artwork ? "photo" : (mode == .cassette ? "cassette" : "waveform"))
                                                 .font(.system(size: 12, weight: .semibold))
                                             Text(mode.rawValue)
                                                 .font(ARTFonts.mono(10, weight: .bold))
