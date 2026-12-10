@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 /// Looks up missing album artwork through MusicBrainz and the Cover Art Archive.
 /// The service only retrieves public cover-art images; it does not download audio.
@@ -64,20 +65,14 @@ enum ArtworkMetadataService {
 
         let results = try JSONDecoder().decode(ReleaseSearchResponse.self, from: data).releases
         let normalizedTitle = title.lowercased()
-        let normalizedArtist = artist.lowercased()
         guard let best = results
             .sorted(by: { ($0.score ?? 0) > ($1.score ?? 0) })
-            .first(where: { $0.title.lowercased() == normalizedTitle })
-            ?? results.sorted(by: { ($0.score ?? 0) > ($1.score ?? 0) }).first
+            .first(where: { $0.title.lowercased() == normalizedTitle && ($0.score ?? 0) >= 80 })
+            ?? results.sorted(by: { ($0.score ?? 0) > ($1.score ?? 0) })
+                .first(where: { ($0.score ?? 0) >= 90 })
         else {
             throw ArtworkError.noMatchingRelease
         }
-
-        // MusicBrainz relevance is used as a fallback, but never accept a zero-score result.
-        if let score = best.score, score == 0 {
-            throw ArtworkError.noMatchingRelease
-        }
-        _ = normalizedArtist
         return best
     }
 
@@ -96,7 +91,11 @@ enum ArtworkMetadataService {
               data.count <= 12 * 1024 * 1024 else {
             throw ArtworkError.noCoverArt
         }
-        return data
+        guard let image = UIImage(data: data),
+              let jpegData = image.jpegData(compressionQuality: 0.92) else {
+            throw ArtworkError.noCoverArt
+        }
+        return jpegData
     }
 }
 
