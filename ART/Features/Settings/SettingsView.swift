@@ -10,7 +10,7 @@ struct SettingsView: View {
     @ObservedObject var downloadManager: DownloadManager
 
     @AppStorage("art.appearance.mode") private var appearanceModeRaw: String = AppearanceMode.system.rawValue
-    @AppStorage("art.appicon.choice") private var appIconChoiceRaw: String = AppIconChoice.auto.rawValue
+    @AppStorage("art.theme.color") private var colorThemeRaw: String = ARTColorTheme.defaultTheme.rawValue
     @AppStorage("art.visualizer.enabled") private var visualizerEnabled: Bool = true
     @AppStorage("art.visualizer.style") private var visualizerStyleRaw: String = VisualizerStyle.retroBars.rawValue
     @AppStorage("art.playback.quality") private var audioQuality: String = "Original / Lossless"
@@ -55,16 +55,50 @@ struct SettingsView: View {
 
                                 Divider()
 
-                                Text("Application Icon")
+                                Text("Color Theme")
                                     .font(ARTFonts.mono(11, weight: .bold))
                                     .foregroundStyle(palette.secondaryText)
 
-                                Picker("App Icon", selection: $appIconChoiceRaw) {
-                                    ForEach(AppIconChoice.allCases) { choice in
-                                        Text(choice.displayName).tag(choice.rawValue)
+                                HStack(spacing: 0) {
+                                    ForEach(ARTColorTheme.allCases) { theme in
+                                        let selected = colorThemeRaw == theme.rawValue
+                                        Button {
+                                            withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                                                colorThemeRaw = theme.rawValue
+                                            }
+                                        } label: {
+                                            VStack(spacing: 6) {
+                                                Circle()
+                                                    .fill(theme.accent(for: effectiveColorScheme))
+                                                    .frame(width: 28, height: 28)
+                                                    .overlay {
+                                                        if selected {
+                                                            Image(systemName: "checkmark")
+                                                                .font(.system(size: 11, weight: .black))
+                                                                .foregroundStyle(Color.white)
+                                                        }
+                                                    }
+                                                    .overlay(Circle().stroke(palette.primaryText.opacity(selected ? 0.55 : 0.12), lineWidth: selected ? 2 : 1))
+                                                Text(theme.displayName)
+                                                    .font(ARTFonts.mono(8, weight: selected ? .bold : .medium))
+                                                    .foregroundStyle(selected ? palette.primaryText : palette.secondaryText)
+                                                    .lineLimit(1)
+                                                    .minimumScaleFactor(0.75)
+                                            }
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 8)
+                                            .background(selected ? palette.caramelAccent.opacity(0.10) : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        }
+                                        .buttonStyle(.plain)
+                                        .accessibilityLabel("\(theme.displayName) theme")
+                                        .accessibilityAddTraits(selected ? .isSelected : [])
                                     }
                                 }
-                                .pickerStyle(.menu)
+                                .animation(.spring(response: 0.32, dampingFraction: 0.78), value: colorThemeRaw)
+
+                                Text("The app icon automatically matches the selected colour and Light/Dark appearance.")
+                                    .font(ARTFonts.body(11))
+                                    .foregroundStyle(palette.secondaryText)
 
                                 if let iconError = AppIconManager.shared.lastIconError {
                                     Text(iconError)
@@ -211,7 +245,7 @@ struct SettingsView: View {
             .onChange(of: appearanceModeRaw) { _, _ in
                 syncIcon()
             }
-            .onChange(of: appIconChoiceRaw) { _, _ in
+            .onChange(of: colorThemeRaw) { _, _ in
                 syncIcon()
             }
             .onChange(of: visualizerEnabled) { _, newValue in
@@ -259,8 +293,8 @@ struct SettingsView: View {
     }
 
     private func syncIcon() {
-        let choice = AppIconChoice(rawValue: appIconChoiceRaw) ?? .auto
-        AppIconManager.shared.applyIcon(choice: choice, effectiveColorScheme: effectiveColorScheme)
+        let theme = ARTColorTheme(rawValue: colorThemeRaw) ?? .defaultTheme
+        AppIconManager.shared.applyIcon(theme: theme, colorScheme: effectiveColorScheme)
     }
 }
 
