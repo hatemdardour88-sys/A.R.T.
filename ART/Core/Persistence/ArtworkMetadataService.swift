@@ -102,11 +102,74 @@ enum ArtworkMetadataService {
 /// Adds an ID3v2.3 APIC frame to an MP3 without re-encoding its audio frames.
 /// Existing ID3v2 metadata is replaced; the MP3 audio payload and trailing ID3v1 tag are preserved.
 enum MP3ArtworkEmbedder {
+    enum EmbedError: LocalizedError {
+        case unsupportedID3Version
+        case unsynchronizedTag
+
+        var errorDescription: String? {
+            switch self {
+            case .unsupportedID3Version: return "This MP3 uses an unsupported ID3 tag version."
+            case .unsynchronizedTag: return "This MP3 uses an uncommon unsynchronized ID3 tag."
+            }
+        }
+    }
+
     static func embedJPEG(_ imageData: Data, in fileURL: URL) throws {
-        var original = try Data(contentsOf: fileURL, options: .mappedIfSafe)
-        let audioStart = id3v2PayloadEnd(in: original)
-        if audioStart > 0 {
-            original.removeSubrange(0..<audioStart)
+        let original = try Data(contentsOf: fileURL, options: .mappedIfSafe)
+        var preservedFrames = Data()
+        var majorVersion: UInt8 = 3
+        var retainedFlags: UInt8 = 0
+        var audioStart = 0
+
+        if original.count >= 10, original.prefix(3) == Data("ID3".utf8) {
+            majorVersion = original[3]
+            guard majorVersion == 3 || majorVersion == 4 else {
+                throw EmbedError.unsupportedID3Version
+            }
+
+            let flags = original[5]
+            guard flags & 0x80 == 0 else { throw EmbedError.unsynchronizedTag }
+
+            let tagSize = Int(readSyncSafeUInt32(original[6..<10]))
+            let tagEnd = min(original.count, 10 + tagSize)
+            let footerSize = majorVersion == 4 && flags & 0x10 != 0 ? 10 : 0
+            let frameEnd = max(10, tagEnd - footerSize)
+            var offset = 10
+
+            // Extended headers are discarded; individual metadata frames are retained.
+            if flags & 0x40 != 0, offset + 4 <= frameEnd {
+                if majorVersion == 3 {
+                    let extendedSize = Int(readBigEndianUInt32(original[offset..<(offset + 4)]))
+                    offset = min(frameEnd, offset + 4 + extendedSize)
+                } else {
+                    let extendedSize = Int(readSyncSafeUInt32(original[offset..<(offset + 4)]))
+                    offset = min(frameEnd, offset + extendedSize)
+                }
+            }
+
+            while offset + 10 <= frameEnd {
+                let frameIDData = original[offset..<(offset + 4)]
+                if frameIDData.allSatisfy({ $0 == 0 }) { break }
+                guard frameIDData.allSatisfy({ ($0 >= 48 && $0 <= 57) || ($0 >= 65 && $0 <= 90) }) else {
+                    break
+                }
+
+                let frameSizeRange = (offset + 4)..<(offset + 8)
+                let frameSize = majorVersion == 3
+                    ? Int(readBigEndianUInt32(original[frameSizeRange]))
+                    : Int(readSyncSafeUInt32(original[frameSizeRange]))
+                let nextOffset = offset + 10 + frameSize
+                guard frameSize >= 0, nextOffset <= frameEnd else { break }
+
+                let frameID = String(decoding: frameIDData, as: UTF8.self)
+                if frameID != "APIC" {
+                    preservedFrames.append(original[offset..<nextOffset])
+                }
+                offset = nextOffset
+            }
+
+            audioStart = tagEnd
+            retainedFlags = flags & 0x20 // Keep only the experimental indicator.
         }
 
         var picturePayload = Data([0]) // ISO-8859-1 text encoding.
@@ -116,28 +179,38 @@ enum MP3ArtworkEmbedder {
         picturePayload.append(0) // Empty description.
         picturePayload.append(imageData)
 
-        var frame = Data("APIC".utf8)
-        frame.append(bigEndianUInt32(UInt32(picturePayload.count)))
-        frame.append(contentsOf: [0, 0]) // Frame flags.
-        frame.append(picturePayload)
+        var pictureFrame = Data("APIC".utf8)
+        let encodedFrameSize = majorVersion == 3
+            ? bigEndianUInt32(UInt32(picturePayload.count))
+            : syncSafeUInt32(UInt32(picturePayload.count))
+        pictureFrame.append(contentsOf: encodedFrameSize)
+        pictureFrame.append(contentsOf: [0, 0])
+        pictureFrame.append(picturePayload)
 
-        var header = Data("ID3".utf8)
-        header.append(contentsOf: [3, 0, 0]) // ID3v2.3.0, no flags.
-        header.append(syncSafeUInt32(UInt32(frame.count)))
-        header.append(frame)
-        header.append(original)
+        var tagPayload = preservedFrames
+        tagPayload.append(pictureFrame)
 
-        try header.write(to: fileURL, options: .atomic)
+        var output = Data("ID3".utf8)
+        output.append(contentsOf: [majorVersion, 0, retainedFlags])
+        output.append(contentsOf: syncSafeUInt32(UInt32(tagPayload.count)))
+        output.append(tagPayload)
+        if audioStart < original.count {
+            output.append(original[audioStart..<original.count])
+        }
+
+        try output.write(to: fileURL, options: .atomic)
     }
 
-    private static func id3v2PayloadEnd(in data: Data) -> Int {
-        guard data.count >= 10,
-              data.prefix(3) == Data("ID3".utf8) else { return 0 }
-        let b = [UInt32](data[6..<10])
-        guard b.allSatisfy({ $0 < 128 }) else { return 0 }
-        let size = Int((b[0] << 21) | (b[1] << 14) | (b[2] << 7) | b[3])
-        let footerSize = data[5] & 0x10 == 0x10 ? 10 : 0
-        return min(data.count, 10 + size + footerSize)
+    private static func readSyncSafeUInt32(_ bytes: Data.SubSequence) -> UInt32 {
+        let b = [UInt32](bytes)
+        guard b.count == 4 else { return 0 }
+        return (b[0] << 21) | (b[1] << 14) | (b[2] << 7) | b[3]
+    }
+
+    private static func readBigEndianUInt32(_ bytes: Data.SubSequence) -> UInt32 {
+        let b = [UInt32](bytes)
+        guard b.count == 4 else { return 0 }
+        return (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]
     }
 
     private static func syncSafeUInt32(_ value: UInt32) -> [UInt8] {
