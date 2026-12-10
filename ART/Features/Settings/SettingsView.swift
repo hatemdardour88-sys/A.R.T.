@@ -46,12 +46,27 @@ struct SettingsView: View {
                                     .font(ARTFonts.mono(11, weight: .bold))
                                     .foregroundStyle(palette.secondaryText)
 
-                                Picker("Appearance", selection: $appearanceModeRaw) {
+                                HStack(spacing: 6) {
                                     ForEach(AppearanceMode.allCases) { mode in
-                                        Text(mode.displayName).tag(mode.rawValue)
+                                        let selected = appearanceModeRaw == mode.rawValue
+                                        Button {
+                                            withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
+                                                appearanceModeRaw = mode.rawValue
+                                            }
+                                        } label: {
+                                            Text(mode.displayName)
+                                                .font(ARTFonts.mono(10, weight: selected ? .bold : .medium))
+                                                .foregroundStyle(selected ? palette.primaryText : palette.secondaryText)
+                                                .frame(maxWidth: .infinity)
+                                                .padding(.vertical, 10)
+                                                .background(selected ? palette.caramelAccent.opacity(0.18) : Color.clear, in: Capsule())
+                                        }
+                                        .buttonStyle(.plain)
                                     }
                                 }
-                                .pickerStyle(.segmented)
+                                .padding(4)
+                                .background(palette.panelSurface, in: Capsule())
+                                .animation(.spring(response: 0.30, dampingFraction: 0.78), value: appearanceModeRaw)
 
                                 Divider()
 
