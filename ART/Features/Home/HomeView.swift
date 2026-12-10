@@ -74,13 +74,6 @@ struct HomeView: View {
                                             .foregroundStyle(palette.secondaryText)
                                     }
                                     Spacer()
-                                    Button {
-                                        showStatsSheet = true
-                                    } label: {
-                                        Image(systemName: "chart.bar.xaxis")
-                                            .font(.system(size: 16, weight: .bold))
-                                    }
-                                    .buttonStyle(RetroButtonStyle())
                                 }
 
                                 HStack(spacing: 10) {
