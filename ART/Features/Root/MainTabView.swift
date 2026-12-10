@@ -8,36 +8,40 @@ struct MainTabView: View {
     @Namespace private var tabAnimation
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                screen(for: appState.selectedTab)
-                    .id(appState.selectedTab)
-                    .transition(.opacity.combined(with: .move(edge: .trailing)))
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .clipped()
-
-            if audioEngine.currentItem != nil {
-                MiniPlayerBar(audioEngine: audioEngine) {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) {
-                        appState.isPlayerPresented = true
-                    }
+        ZStack {
+            VStack(spacing: 0) {
+                ZStack {
+                    screen(for: appState.selectedTab)
+                        .id(appState.selectedTab)
+                        .transition(.opacity.combined(with: .move(edge: .trailing)))
                 }
-                .padding(.horizontal, 10)
-                .padding(.top, 7)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+
+                if audioEngine.currentItem != nil {
+                    MiniPlayerBar(audioEngine: audioEngine) {
+                        withAnimation(.spring(response: 0.48, dampingFraction: 0.86)) {
+                            appState.isPlayerPresented = true
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.top, 7)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
+                customTabBar
             }
 
-            customTabBar
+            if appState.isPlayerPresented {
+                FullPlayerView(audioEngine: audioEngine)
+                    .environmentObject(appState)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(2)
+            }
         }
         .background(palette.background.ignoresSafeArea())
         .animation(.spring(response: 0.38, dampingFraction: 0.84), value: appState.selectedTab)
-        .sheet(isPresented: $appState.isPlayerPresented) {
-            FullPlayerView(audioEngine: audioEngine)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(28)
-        }
+        .animation(.spring(response: 0.48, dampingFraction: 0.86), value: appState.isPlayerPresented)
     }
 
     @ViewBuilder
