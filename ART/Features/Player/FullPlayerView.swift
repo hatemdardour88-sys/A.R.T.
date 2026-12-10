@@ -11,7 +11,7 @@ enum PlayerVisualMode: String, CaseIterable, Identifiable {
 }
 
 struct FullPlayerView: View {
-    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var appState: AppState
     @Environment(\.artPalette) private var palette
     @Environment(\.modelContext) private var modelContext
 
@@ -290,7 +290,11 @@ struct FullPlayerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button("Done") {
+                        withAnimation(.spring(response: 0.48, dampingFraction: 0.86)) {
+                            appState.isPlayerPresented = false
+                        }
+                    }
                         .font(ARTFonts.mono(12, weight: .bold))
                 }
             }
