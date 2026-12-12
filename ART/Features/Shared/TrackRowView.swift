@@ -1,16 +1,20 @@
 import SwiftUI
 
 struct TrackArtworkThumbnail: View {
-    @Environment(\.artPalette) private var palette
+    @Environment(\\.artPalette) private var palette
     let artworkURL: URL?
     var size: CGFloat = 46
 
+    @State private var loadedImage: UIImage?
+
+    // Keep decoded artwork in memory so scrolling back to a row does not decode it again.
+    @MainActor
+    private static let imageCache = NSCache<NSURL, UIImage>()
+
     var body: some View {
         Group {
-            if let artworkURL,
-               let data = try? Data(contentsOf: artworkURL),
-               let uiImage = UIImage(data: data) {
-                Image(uiImage: uiImage)
+            if let loadedImage {
+                Image(uiImage: loadedImage)
                     .resizable()
                     .scaledToFill()
             } else {
@@ -25,6 +29,23 @@ struct TrackArtworkThumbnail: View {
         .frame(width: size, height: size)
         .clipped()
         .overlay(Rectangle().stroke(palette.espressoBorder, lineWidth: 1.2))
+        .task(id: artworkURL) {
+            loadedImage = nil
+            guard let artworkURL else { return }
+            let key = artworkURL as NSURL
+            if let cached = Self.imageCache.object(forKey: key) {
+                loadedImage = cached
+                return
+            }
+
+            // File reads happen away from the main actor; never block scrolling on disk I/O.
+            let data = await Task.detached(priority: .utility) {
+                try? Data(contentsOf: artworkURL)
+            }.value
+            guard !Task.isCancelled, let data, let image = UIImage(data: data) else { return }
+            Self.imageCache.setObject(image, forKey: key)
+            loadedImage = image
+        }
     }
 }
 

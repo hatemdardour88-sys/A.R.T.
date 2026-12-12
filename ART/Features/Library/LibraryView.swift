@@ -95,7 +95,7 @@ struct LibraryView: View {
                     }
 
                     ScrollView {
-                        VStack(spacing: 10) {
+                        LazyVStack(spacing: 10) {
                             switch selectedSegment {
                             case .albums:
                                 if groupedAlbums.isEmpty {
@@ -103,7 +103,7 @@ struct LibraryView: View {
                                 } else {
                                     ForEach(groupedAlbums, id: \.name) { album in
                                         RetroWindowPanel(title: album.name, badge: "\(album.tracks.count) tracks") {
-                                            VStack(spacing: 8) {
+                                            LazyVStack(spacing: 8) {
                                                 ForEach(album.tracks) { track in
                                                     row(for: track, contextList: album.tracks)
                                                 }
@@ -117,7 +117,7 @@ struct LibraryView: View {
                                 } else {
                                     ForEach(groupedArtists, id: \.name) { artist in
                                         RetroWindowPanel(title: artist.name, badge: "\(artist.tracks.count) tracks") {
-                                            VStack(spacing: 8) {
+                                            LazyVStack(spacing: 8) {
                                                 ForEach(artist.tracks) { track in
                                                     row(for: track, contextList: artist.tracks)
                                                 }
